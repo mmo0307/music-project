@@ -9,6 +9,8 @@ export default defineConfig({
         tanstackRouter({
             target: 'react',
             autoCodeSplitting: true,
+            routesDirectory: 'src/app/routes',
+            generatedRouteTree: 'src/app/routes/routeTree.gen.ts',
         }),
         react(),
         tailwindcss()
