@@ -1,20 +1,20 @@
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import {AppProvider} from "@/app/providers/AppProvider.tsx";
+import { createRoot } from 'react-dom/client';
+import './index.css';
+import { AppProvider } from '@/app/providers/app-provider.tsx';
 
-import { routeTree } from '@/app/routes/routeTree.gen.ts'
-import {createRouter, RouterProvider} from "@tanstack/react-router";
+import { routeTree } from '@/app/routes/routeTree.gen.ts';
+import { createRouter, RouterProvider } from '@tanstack/react-router';
 
-const router = createRouter({ routeTree })
+const router = createRouter({ routeTree });
 
 declare module '@tanstack/react-router' {
-    interface Register {
-        router: typeof router
-    }
+  interface Register {
+    router: typeof router;
+  }
 }
 
 createRoot(document.getElementById('root')!).render(
   <AppProvider>
-      <RouterProvider router={router} />
-  </AppProvider>,
-)
+    <RouterProvider router={router} />
+  </AppProvider>
+);

@@ -1,11 +1,14 @@
-import {Outlet} from "@tanstack/react-router";
+import { Outlet } from '@tanstack/react-router';
+import { withTheme } from '@/app/providers/theme-provider.tsx';
 
-const RootLayout = () => {
-    return <>
-        <Outlet />
+const Layout = () => {
+  return (
+    <>
+      <Outlet />
     </>
-}
+  );
+};
 
-export {
-    RootLayout
-}
+const RootLayout = withTheme(Layout);
+
+export { RootLayout };
