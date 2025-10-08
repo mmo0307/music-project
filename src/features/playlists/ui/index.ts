@@ -1,1 +1,2 @@
-export * from './playlists-list.tsx';
+export * from './playlists-list';
+export * from './add-playlist-form';

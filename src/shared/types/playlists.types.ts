@@ -1,9 +1,17 @@
+type ImagesMain = {
+  type: 'original' | 'thumbnail' | 'medium';
+  width: number;
+  height: number;
+  fileSize: number;
+  url: string;
+};
+
 export type Playlist = {
   id: string;
   type: string;
   attributes: {
     title: string;
-    description: string;
+    description: string | null;
     addedAt: string;
     updatedAt: string;
     order: number;
@@ -12,13 +20,7 @@ export type Playlist = {
       name: string;
     };
     images: {
-      main: {
-        type: 'original';
-        width: number;
-        height: number;
-        fileSize: number;
-        url: string;
-      }[];
+      main?: ImagesMain[] | null;
     };
     tags: {
       id: string;
