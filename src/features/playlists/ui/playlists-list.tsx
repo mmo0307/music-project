@@ -1,46 +1,83 @@
-import { type FC, useMemo } from 'react';
+import { type FC, useMemo, useState } from 'react';
 import { Each } from '@/shared/ui/Each.tsx';
 import type { IPlaylistsListProps } from '@/features/playlists';
 import { PlayListItem, PlaylistItemSkeleton } from '@/entities/playlists-list';
-import { View } from '@/shared/ui';
+import { Pagination, View } from '@/shared/ui';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { client } from '@/shared/api';
 
 const LOADING_COUNT = 10;
 
-const PlaylistsList: FC<IPlaylistsListProps> = ({ list = [], isLoading = false }) => {
+const PlaylistsList: FC<IPlaylistsListProps> = ({ userId }) => {
+  const [currentPage, setCurrentPage] = useState<number>(1);
+
+  const { data: playlists, isLoading } = useQuery({
+    queryKey: ['playlists', { currentPage, userId }],
+    queryFn: async ({ signal }) => {
+      const response = await client.GET('/playlists', {
+        signal,
+        params: {
+          query: {
+            pageNumber: currentPage,
+          },
+        },
+      });
+
+      return response.data;
+    },
+    placeholderData: keepPreviousData,
+  });
+
   const skeletons = useMemo(() => Array.from({ length: LOADING_COUNT }), []);
 
-  const hasItems = Boolean(list && list.length > 0);
+  const list = (playlists && playlists.data) || [];
+
+  const hasItems = Boolean(list.length > 0);
+
+  const onPageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+
+  console.log('data=>', playlists);
 
   return (
-    <ul className='grid gap-y-2.5'>
-      <View.Condition if={isLoading}>
-        <Each
-          data={skeletons}
-          render={(_, index) => <PlaylistItemSkeleton key={`skeleton-${index}`} />}
-        />
-      </View.Condition>
+    <>
+      <ul className='grid gap-y-2.5'>
+        <View.Condition if={isLoading}>
+          <Each
+            data={skeletons}
+            render={(_, index) => <PlaylistItemSkeleton key={`skeleton-${index}`} />}
+          />
+        </View.Condition>
 
-      <View.Condition if={!isLoading && hasItems}>
-        <Each
-          data={list}
-          render={(item, index) => (
-            <PlayListItem
-              key={`${item?.id}-${index}`}
-              item={item}
-            />
-          )}
-        />
-      </View.Condition>
+        <View.Condition if={!isLoading && hasItems}>
+          <Each
+            data={list}
+            render={(item, index) => (
+              <PlayListItem
+                key={`${item?.id}-${index}`}
+                item={item}
+              />
+            )}
+          />
+        </View.Condition>
 
-      <View.Condition if={!isLoading && !hasItems}>
-        <li
-          className='py-8 text-center text-sm text-muted-foreground'
-          role='status'
-        >
-          No playlists found.
-        </li>
-      </View.Condition>
-    </ul>
+        <View.Condition if={!isLoading && !hasItems}>
+          <li
+            className='py-8 text-center text-sm text-muted-foreground'
+            role='status'
+          >
+            No playlists found.
+          </li>
+        </View.Condition>
+      </ul>
+
+      <Pagination
+        totalPages={playlists?.meta?.pagesCount || 0}
+        currentPage={currentPage}
+        onPageChange={onPageChange}
+      />
+    </>
   );
 };
 
