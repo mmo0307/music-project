@@ -1,1 +1,1 @@
-export * from './playlists-list/playlists-list';
+export * from './playlists-list.tsx';

@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './__root'
 import { Route as PlaylistsRouteImport } from './playlists'
+import { Route as OauthCallbackRouteImport } from './oauth-callback'
 import { Route as AboutRouteImport } from './about'
 import { Route as IndexRouteImport } from './index'
 
 const PlaylistsRoute = PlaylistsRouteImport.update({
   id: '/playlists',
   path: '/playlists',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OauthCallbackRoute = OauthCallbackRouteImport.update({
+  id: '/oauth-callback',
+  path: '/oauth-callback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -32,30 +38,34 @@ const IndexRoute = IndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/oauth-callback': typeof OauthCallbackRoute
   '/playlists': typeof PlaylistsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/oauth-callback': typeof OauthCallbackRoute
   '/playlists': typeof PlaylistsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/oauth-callback': typeof OauthCallbackRoute
   '/playlists': typeof PlaylistsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/playlists'
+  fullPaths: '/' | '/about' | '/oauth-callback' | '/playlists'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/playlists'
-  id: '__root__' | '/' | '/about' | '/playlists'
+  to: '/' | '/about' | '/oauth-callback' | '/playlists'
+  id: '__root__' | '/' | '/about' | '/oauth-callback' | '/playlists'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  OauthCallbackRoute: typeof OauthCallbackRoute
   PlaylistsRoute: typeof PlaylistsRoute
 }
 
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/playlists'
       fullPath: '/playlists'
       preLoaderRoute: typeof PlaylistsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth-callback': {
+      id: '/oauth-callback'
+      path: '/oauth-callback'
+      fullPath: '/oauth-callback'
+      preLoaderRoute: typeof OauthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  OauthCallbackRoute: OauthCallbackRoute,
   PlaylistsRoute: PlaylistsRoute,
 }
 export const routeTree = rootRouteImport

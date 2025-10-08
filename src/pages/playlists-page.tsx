@@ -35,6 +35,8 @@ const PlaylistsPage = () => {
 
   return (
     <Page>
+      <h2>Playlists</h2>
+
       <PlaylistsList
         isLoading={isLoading}
         list={(playlists?.data as Playlist[]) || []}

@@ -1,6 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router'
-import App from "@/App.tsx";
+import { createFileRoute } from '@tanstack/react-router';
+import { MyPlaylistsPage } from '@/pages/my-playlists-page';
 
 export const Route = createFileRoute('/')({
-    component: App,
-})
+  component: MyPlaylistsPage,
+});
