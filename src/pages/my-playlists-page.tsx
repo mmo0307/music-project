@@ -1,10 +1,22 @@
-import { AddPlaylistForm, PlaylistsList } from '@/features/playlists';
+import { AddPlaylistForm, EditPlaylistForm, PlaylistsList } from '@/features/playlists';
 import { useMeQuery } from '@/entities/auth';
 import { Navigate } from '@tanstack/react-router';
 import { Page } from '@/widgets/page';
+import { useState } from 'react';
+import { View } from '@/shared/ui';
 
 const MyPlaylistsPage = () => {
+  const [playlistId, setPlaylistId] = useState<string | null>(null);
+
   const { data, isLoading } = useMeQuery();
+
+  const onPlaylistEdit = (id: string) => {
+    setPlaylistId(id);
+  };
+
+  const onReset = () => {
+    setPlaylistId(null);
+  };
 
   if (isLoading) return <span>Loading...</span>;
 
@@ -27,7 +39,17 @@ const MyPlaylistsPage = () => {
       </div>
       <hr />
 
-      <PlaylistsList userId={data?.userId} />
+      <PlaylistsList
+        userId={data?.userId}
+        onEditClick={onPlaylistEdit}
+      />
+
+      <View.Condition if={Boolean(playlistId)}>
+        <EditPlaylistForm
+          playlistId={playlistId}
+          onReset={onReset}
+        />
+      </View.Condition>
     </Page>
   );
 };

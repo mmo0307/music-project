@@ -10,10 +10,11 @@ import { Button, Pagination, View } from '@/shared/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { client } from '@/shared/api';
 import { useMeQuery } from '@/entities/auth';
+import { keyFactory } from '@/shared/api/keys-factories/key-factory.ts';
 
 const LOADING_COUNT = 10;
 
-const PlaylistsList: FC<IPlaylistsListProps> = ({ userId }) => {
+const PlaylistsList: FC<IPlaylistsListProps> = ({ userId, onEditClick }) => {
   const [currentPage, setCurrentPage] = useState<number>(1);
 
   const { data: userData } = useMeQuery();
@@ -21,7 +22,7 @@ const PlaylistsList: FC<IPlaylistsListProps> = ({ userId }) => {
   console.log('userData=>', userData);
 
   const { data: playlists, isLoading } = useQuery({
-    queryKey: ['playlists', { currentPage, userId }],
+    queryKey: [keyFactory.playlists.all, { currentPage, userId }],
     queryFn: async ({ signal }) => {
       const response = await client.GET('/playlists', {
         signal,
@@ -72,6 +73,7 @@ const PlaylistsList: FC<IPlaylistsListProps> = ({ userId }) => {
               <div
                 key={`${item?.id}-${index}`}
                 className='flex gap-2.5'
+                onClick={() => onEditClick?.(item.id)}
               >
                 <PlayListItem item={item} />
 

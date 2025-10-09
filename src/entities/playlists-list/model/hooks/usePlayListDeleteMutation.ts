@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { client } from '@/shared/api';
 import type { SchemaGetPlaylistsOutput } from '@/shared/api/schema.ts';
+import { keyFactory } from '@/shared/api/keys-factories/key-factory.ts';
 
 const usePlayListDeleteMutation = () => {
   const queryClient = useQueryClient();
@@ -19,7 +20,7 @@ const usePlayListDeleteMutation = () => {
     },
     onSuccess: (_data, playlistId) => {
       queryClient.setQueriesData(
-        { queryKey: ['playlists'] },
+        { queryKey: [keyFactory.playlists.all] },
         (oldData: SchemaGetPlaylistsOutput) => {
           return {
             ...oldData,
