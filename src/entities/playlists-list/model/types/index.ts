@@ -1,1 +1,1 @@
-export * from './playlist-item.types.ts';
+export * from './playlist-item.types';

@@ -10,30 +10,15 @@ import {
   Input,
 } from '@/shared/ui';
 import { z } from 'zod';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { client } from '@/shared/api';
-
-const formSchema = z.object({
-  title: z.string().min(2, {
-    message: 'Title must be at least 2 characters.',
-  }),
-  description: z.string().min(2, {
-    message: 'Description must be at least 2 characters.',
-  }),
-});
+import { formSchema, usePlaylistForm } from '@/entities/playlists-list';
+import { keyFactory } from '@/shared/api/keys-factories/key-factory.ts';
 
 const AddPlaylistForm = () => {
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      title: '',
-      description: '',
-    },
-  });
-
   const queryClient = useQueryClient();
+
+  const form = usePlaylistForm();
 
   const { mutate } = useMutation({
     mutationFn: async (data: z.infer<typeof formSchema>) => {
@@ -46,15 +31,15 @@ const AddPlaylistForm = () => {
     onSuccess: () => {
       form.reset();
 
-      queryClient.invalidateQueries({ queryKey: ['playlists'], refetchType: 'all' });
+      queryClient.invalidateQueries({ queryKey: [keyFactory.playlists.all], refetchType: 'all' });
     },
   });
 
-  function onSubmit(data: z.infer<typeof formSchema>) {
+  const onSubmit = (data: z.infer<typeof formSchema>) => {
     console.log(data);
 
     mutate(data);
-  }
+  };
 
   return (
     <Form {...form}>
