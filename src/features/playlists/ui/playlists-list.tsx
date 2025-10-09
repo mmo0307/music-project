@@ -1,15 +1,24 @@
 import { type FC, useMemo, useState } from 'react';
 import { Each } from '@/shared/ui/Each.tsx';
 import type { IPlaylistsListProps } from '@/features/playlists';
-import { PlayListItem, PlaylistItemSkeleton } from '@/entities/playlists-list';
-import { Pagination, View } from '@/shared/ui';
+import {
+  PlayListItem,
+  PlaylistItemSkeleton,
+  usePlayListDeleteMutation,
+} from '@/entities/playlists-list';
+import { Button, Pagination, View } from '@/shared/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { client } from '@/shared/api';
+import { useMeQuery } from '@/entities/auth';
 
 const LOADING_COUNT = 10;
 
 const PlaylistsList: FC<IPlaylistsListProps> = ({ userId }) => {
   const [currentPage, setCurrentPage] = useState<number>(1);
+
+  const { data: userData } = useMeQuery();
+
+  console.log('userData=>', userData);
 
   const { data: playlists, isLoading } = useQuery({
     queryKey: ['playlists', { currentPage, userId }],
@@ -28,6 +37,8 @@ const PlaylistsList: FC<IPlaylistsListProps> = ({ userId }) => {
     placeholderData: keepPreviousData,
   });
 
+  const { mutate } = usePlayListDeleteMutation();
+
   const skeletons = useMemo(() => Array.from({ length: LOADING_COUNT }), []);
 
   const list = (playlists && playlists.data) || [];
@@ -36,6 +47,10 @@ const PlaylistsList: FC<IPlaylistsListProps> = ({ userId }) => {
 
   const onPageChange = (page: number) => {
     setCurrentPage(page);
+  };
+
+  const onPlaylistDelete = (playlistId: string) => {
+    mutate(playlistId);
   };
 
   console.log('data=>', playlists);
@@ -54,10 +69,19 @@ const PlaylistsList: FC<IPlaylistsListProps> = ({ userId }) => {
           <Each
             data={list}
             render={(item, index) => (
-              <PlayListItem
+              <div
                 key={`${item?.id}-${index}`}
-                item={item}
-              />
+                className='flex gap-2.5'
+              >
+                <PlayListItem item={item} />
+
+                <Button
+                  disabled={userData?.userId !== item.attributes.user.id}
+                  onClick={() => onPlaylistDelete(item.id)}
+                >
+                  🗑️
+                </Button>
+              </div>
             )}
           />
         </View.Condition>
