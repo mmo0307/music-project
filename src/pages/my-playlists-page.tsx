@@ -22,7 +22,9 @@ const MyPlaylistsPage = () => {
       <h2>My Playlists</h2>
 
       <hr />
-      <AddPlaylistForm />
+      <div className='py-5'>
+        <AddPlaylistForm />
+      </div>
       <hr />
 
       <PlaylistsList userId={data?.userId} />
